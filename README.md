@@ -14,7 +14,7 @@ From your own *Import Tuner Challenge* Xbox 360 `.iso` (`lib/xiso.js`) or extrac
 - **Game Verification (`lib/game_check.js`):** Verifies `default.xex` (`555307EE`) and all `220` required disc files (`DATA/BUILD/TXR/BUILD.DAT`, `BUILD_CRS.DAT`, etc.) before packaging.
 - **Shader Extraction & Translation (`528` total shaders):**
   - Reads `3` shader containers from decrypted/LZX-decompressed `default.xex` (`wasm/lzx`), `75` standalone containers from `DATA/SHADERS/*`, and `437` containers across `319` Genki `UCL` NRV2B-8 (`ucl` codec in `lib/sources.js`) chunks in `BUILD.DAT` / `BUILD_CRS.DAT` (`+ 13` runtime-only shaders embedded inside `itc-nx.nro`).
-  - Translates all `515` external shaders with `wasm/renut_hlsl` (rebuilt with `shutokou-nx`'s `SpliceOutlinedBranches` fix in `XenosRecomp`), runs `renut_early_alpha.py`, `dxc_web`, `spirv_cross`, `deko3d_glsl.py`, and `deko3d_glsl_opt.py` in Pyodide (`vendor/pyodide`), and writes `deko3d_glsl.bin`.
+  - Translates all `515` external shaders with `wasm/renut_hlsl` (rebuilt with `itc-nx`'s `SpliceOutlinedBranches` fix in `XenosRecomp`), runs `renut_early_alpha.py`, `dxc_web`, `spirv_cross`, `deko3d_glsl.py`, and `deko3d_glsl_opt.py` in Pyodide (`vendor/pyodide`), and writes `deko3d_glsl.bin`.
 - **Switch `f77247` DKSH Shader Cache (`uam_flags: 77247`):** Compiles `1,104` stage variants from `release/variants.txt` + base shaders via WebAssembly `uam` (`wasm/uam`) with register-pressure passes enabled (`banjo_deko3d_uam_pressure = true`) into `deko3d_shaders_f77247.bin` plus `deko3d_shaders_f77247.bin.idx` (`BDKI`), and ships `pipeline_list.bin` (`1,244` records) so the Switch boots without in-play shader compile stutters.
 - **Compression & VFS Index (`lib/lz4b.js`, `lib/vfs_index.js`):**
   - Packs `DATA/TXR/MOVIE/*.wmv` with ZXC (`512 KB` blocks) and remaining game files `>= 4,096 B` with LZ4 HC (`256 KB` blocks), reducing `3,199 MB -> 2,706 MB` on the SD card while leaving `default.xex` uncompressed and skipping `$SystemUpdate/`.
@@ -23,7 +23,7 @@ From your own *Import Tuner Challenge* Xbox 360 `.iso` (`lib/xiso.js`) or extrac
 
 ## How to Use
 
-1. Open **https://en07z.github.io/shutokou-nx-installer/** in **Chrome** or **Edge** (do not use embedded in-app webviews).
+1. Open **https://en07z.github.io/itc-nx-installer/** in **Chrome** or **Edge** (do not use embedded in-app webviews).
 2. Choose your Xbox 360 `.iso` or extracted *Import Tuner Challenge* folder.
 3. Keep **"Compile the shaders for the Switch here"** checked and click **Create itc-nx.zip**.
 4. Extract `itc-nx.zip` to the root of your Switch SD card (`sdmc:/switch/itc-nx/`). Delete any older `sdmc:/switch/itc-nx/game_root/` folder before extracting.
@@ -50,11 +50,11 @@ Serve the installer locally (Chrome/Edge):
 python serve.py 8193 .
 ```
 
-To regenerate `release/` from a new `shutokou-nx` build and verify the output zip against an extracted game folder:
+To regenerate `release/` from a new `itc-nx` build and verify the output zip against an extracted game folder:
 
 ```bash
-python tools/sync_from_base.py --base <path-to-shutokou-nx>
-python tools/make_release.py --port <path-to-shutokou-nx> --nro <itc-nx.nro> --game <game-folder> \
+python tools/sync_from_base.py --base <path-to-itc-nx>
+python tools/make_release.py --port <path-to-itc-nx> --nro <itc-nx.nro> --game <game-folder> \
   --records <itc_shader_files.json> --pipeline-list <pipeline_list.bin> --version 0.5.0 \
   --file <renut.toml> --file <renut_play.toml> --file <renut_ab.toml> --file <README.txt>
 node test/game_check_node.mjs <game-folder>
