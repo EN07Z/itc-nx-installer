@@ -63,8 +63,8 @@ if (gameDir) {
     const top = files.filter((f) => !f.path.includes('/'));
     const r1 = check(top, build.game_files, game);
     expect('its top-level files alone are refused', r1 !== '', r1);
-    const r2 = check(files.filter((f) => !/^d0[2-5]\.dat$/i.test(f.path)), build.game_files, game);
-    expect('without d02.dat-d05.dat it is refused, naming them', ['d02.dat', 'd03.dat', 'd04.dat', 'd05.dat'].every((n) => r2.includes(n)), r2);
+    const r2 = check(files.filter((f) => !/^DATA\/BUILD\/TXR\/BUILD(_CRS)?\.DAT$/i.test(f.path)), build.game_files, game);
+    expect('without BUILD.DAT/BUILD_CRS.DAT it is refused, naming them', ['BUILD.DAT', 'BUILD_CRS.DAT'].every((n) => r2.includes(n)), r2);
   }
 }
 console.log(failed ? `${failed} FAILED` : 'all passed');

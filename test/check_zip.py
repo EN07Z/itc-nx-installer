@@ -178,7 +178,9 @@ def main():
                 raise SystemExit(f'FAIL: {name} is not the release file')
         print(f'release files: {len(release)} as the manifest names them')
         if cfg.get('shaders'):
-            for name, key in (('deko3d_glsl.bin', 'deko3d_glsl_sha256'), ('deko3d_shaders.bin', 'deko3d_shaders_sha256')):
+            uam_flags = cfg.get('uam_flags', 0)
+            cache_name = cfg.get('uam_cache') or (f'deko3d_shaders_f{uam_flags}.bin' if uam_flags not in (0, 1471) else 'deko3d_shaders.bin')
+            for name, key in (('deko3d_glsl.bin', 'deko3d_glsl_sha256'), (cache_name, 'deko3d_shaders_sha256')):
                 if root + name not in names:
                     if name == 'deko3d_glsl.bin':
                         raise SystemExit('FAIL: no deko3d_glsl.bin')

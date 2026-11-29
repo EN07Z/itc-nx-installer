@@ -49,23 +49,50 @@ def sha256(data):
 
 
 def find_shader_headers(data):
-    """The port's tools/renut_shader_dump.py find_shader_headers (aligned), which made its dump."""
+    """The port's tools/renut_shader_dump.py find_shader_headers (aligned), including XDK 2.0.3215 (0x102A0E0x)."""
     hdrs = []
-    for m in re.finditer(rb'\x10\x2a\x11', data):
+    for m in re.finditer(rb'\x10\x2a[\x0e\x11]', data):
         o = m.start()
-        if o % 4 or o + 0x24 > len(data):
+        if o % 4 or o + 0x18 > len(data):
             continue
-        virt, phys = struct.unpack_from('>II', data, o + 4)
-        ct, dt, so = struct.unpack_from('>III', data, o + 0x10)
-        if not (0x24 <= virt < 0x10000 and 0 < phys < 0x100000 and o + virt <= len(data)):
+        flags, virt, phys = struct.unpack_from('>III', data, o)
+        if not (0x18 <= virt < 0x10000 and 0 < phys < 0x100000 and o + virt <= len(data)):
             continue
-        if ct >= virt or dt >= virt or not (0x24 <= so < virt - 8):
-            continue
-        poff, psize = struct.unpack_from('>II', data, o + so)
-        if poff + psize != phys:
-            continue
+        if (flags & 0xFFFFFF00) == 0x102A0E00:
+            defs, consts, info = struct.unpack_from('>III', data, o + 12)
+            if not (defs < virt and consts < virt and 0x18 <= info < virt):
+                continue
+        else:
+            if virt < 0x24 or o + 0x24 > len(data):
+                continue
+            ct, dt, so = struct.unpack_from('>III', data, o + 0x10)
+            if not (ct < virt and dt < virt and 0x24 <= so < virt - 8):
+                continue
+            poff, psize = struct.unpack_from('>II', data, o + so)
+            if poff + psize != phys:
+                continue
         hdrs.append(o)
     return hdrs
+
+
+def nro_embedded_shaders(nro):
+    """Stems embedded in the distribution NRO (lib/nro.js nroShaders)."""
+    out = set()
+    at = 0
+    while True:
+        at = nro.find(b'BDKG', at)
+        if at < 0 or at + 32 > len(nro):
+            break
+        magic, ver, count, dict_sz, table, data = struct.unpack_from('<4sIIIII', nro, at)
+        if ver == 1 and dict_sz == 0 and 0 < count < 100000 and table == 32 and data == table + 56 * count and at + data <= len(nro):
+            for i in range(count):
+                h, _, _, _, stage = struct.unpack_from('<QIIII', nro, at + table + 56 * i)
+                if stage in (0, 4):
+                    out.add(f'{"ps" if stage == 4 else "vs"}_{h:016x}')
+            if out:
+                return out
+        at += 1
+    return out
 
 
 def generic_records(raw):
@@ -140,13 +167,14 @@ def main():
                 in_image[name] = sha256(blob)
         records = generic_records(json.load(open(a.records, encoding='utf-8'))) if a.records else []
         in_records = {c['sha256'] for r in records for c in r['containers']}
-        missing = [n for n, blob in wanted.items() if n not in in_image and sha256(blob) not in in_records]
+        in_nro = nro_embedded_shaders(nro)
+        missing = [n for n, blob in wanted.items() if n not in in_image and sha256(blob) not in in_records and n not in in_nro]
         if missing:
             sys.exit(f'{len(missing)} of the {len(wanted)} shaders are neither in default.xex nor in a record '
                      f'(the NRO must carry those itself): {", ".join(missing[:8])}')
         build['shaders'] = {'image_sha256': sorted(set(in_image.values())), 'records': records}
-        print(f'shaders: {len(wanted)}: {len(in_image)} in default.xex, {len(wanted) - len(in_image)} in '
-              f'{len(records)} records of the game\'s files')
+        print(f'shaders: {len(wanted)}: {len(in_image)} in default.xex, {len(wanted) - len(in_image) - len(in_nro)} in '
+              f'{len(records)} records of the game\'s files, {len(in_nro)} runtime-only in NRO')
         common = os.path.join(a.port, 'app', 'thirdparty', 'reblue-XenosRecomp', 'XenosRecomp', 'shader_common.h')
         shutil.copyfile(common, os.path.join(REL, 'shader_common.h'))
 

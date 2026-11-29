@@ -111,7 +111,7 @@ self.onmessage = async ({ data }) => {
       lzx: game.shaders ? await createLzxModule(quiet()) : null,
       xexp: game.shaders && game.update ? await createXexpModule(quiet()) : null,  // the title update's patch
       startGlsl: (n) => tool('./glsl_worker.js', n, glslMaker),
-      startUam: (n) => tool('./uam_worker.js', n, uamCompile),
+      startUam: (n, flags = 0) => tool(flags ? `./uam_worker.js?flags=${flags}` : './uam_worker.js', n, uamCompile),
       // 2026-11-23: LZ4 and ZXC (pack_worker.js, lib/lz4b.js CODECS), and the re-encodes' decoders (lib/media.js)
       startPack: (n) => tool('./pack_worker.js', n, (pool) => (bytes, codec) =>
         pool.run({ bytes, codec, level: CODECS[codec].level, block: CODECS[codec].block }, [bytes.buffer]).then((r) => r.bytes)),

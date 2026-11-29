@@ -3,7 +3,8 @@
 import createUamModule from './wasm/uam.mjs';
 import { loadUam } from './lib/uam.js';
 
-const uam = await loadUam(createUamModule, { print: () => {}, printErr: () => {} });
+const flags = Number(new URL(import.meta.url).searchParams.get('flags') || 0);
+const uam = await loadUam(createUamModule, { print: () => {}, printErr: () => {} }, flags);
 self.onmessage = ({ data: { id, stage, text } }) => {
   const r = uam.compile(stage, text);
   if (r.error !== undefined) postMessage({ id, error: r.error });

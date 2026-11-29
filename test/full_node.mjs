@@ -55,9 +55,9 @@ function folderFiles(dir) {
 }
 
 // count workers of a test/*_node.mjs script, each started and ready, as lib/install.js takes them
-async function tool(script, count, wrap) {
+async function tool(script, count, wrap, workerData = undefined) {
   const workers = await Promise.all(Array.from({ length: count }, async () => {
-    const w = new Worker(path.join(here, script));
+    const w = new Worker(path.join(here, script), workerData !== undefined ? { workerData } : undefined);
     const ready = await new Promise((resolve, reject) => { w.once('message', resolve); w.once('error', reject); });
     return { post: (m, t) => w.postMessage(m, t), onMessage: (cb) => w.on('message', cb), w, version: ready.version,
              zxcVersion: ready.zxcVersion };
@@ -80,7 +80,7 @@ const tools = {
   lzx: game.shaders ? await (await imp('lzx.mjs'))(quiet()) : null,
   xexp: game.shaders && game.update ? await (await imp('xexp.mjs'))(quiet()) : null,
   startGlsl: (n) => tool('glsl_worker_node.mjs', n, glslMaker),
-  startUam: (n) => tool('uam_worker_node.mjs', n, uamCompile),
+  startUam: (n, flags = 0) => tool('uam_worker_node.mjs', n, uamCompile, { flags }),
   // 2026-11-23: LZ4 and ZXC (pack_worker_node.mjs), the re-encodes' decoders, and ffmpeg's libopus for the Opus (Node
   // has no WebCodecs: the movies stay as they are here; --opus re-encodes the sounds through test/opus_node.mjs)
   startPack: (n) => tool('pack_worker_node.mjs', n, (pool) => (bytes, codec) =>

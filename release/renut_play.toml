@@ -1,0 +1,26 @@
+# itc-nx: renut.toml with the render-thread diagnostics off, for playing (the package's renut.toml keeps logs on).
+gpu_plugin = ""
+banjo_renderer = "renut"
+renut_gpu_backend = "deko3d"
+masseffect_renderer_native = false
+banjo_renut_smaa_after_ps = "60025B9099AE93EA"
+banjo_deko3d_uam_pressure = true
+asura_renut_clear_binds_cleared_only = true
+deadpool_drop_unused_depth = true
+banjo_renut_deferred_chain = true
+asura_deko3d_vtx_state_dedupe = true
+audio_xma_kick_without_lock = true
+audio_xma_kick_wake_idle_only = true
+banjo_renut_core_layout = true
+asura_guest_main_priority_30 = true
+asura_guest_workers_round_robin = false
+ssasr_submit_worker = false
+sasrt_gpu_vs_input_mask = true
+audio_switch_pump_pairs = true
+switch_thread_cores = "@8258DE50=0x4,@8245BE08=0x4,@8245BED0=0x4"
+
+log_level = "warn"
+log_file_writer = true
+banjo_renut_diag_draw_log_s = 0
+blur_renut_diag_stage_census = false
+blur_renut_diag_batch_census = false

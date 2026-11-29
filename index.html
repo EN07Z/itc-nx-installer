@@ -7,17 +7,17 @@
   <meta name="description" content="Builds the Nintendo Switch package of a renut-ultimate port from your own copy of the game, in your browser.">
   <link rel="icon" href="./icon.png">
   <style>
-    /* renut_nx_ultimate_installer: a port changes the colours here, game.json and icon.png */
-    :root { color-scheme: dark; --bg: #0b1020; --panel: rgba(20, 28, 52, .86); --inset: rgba(6, 10, 24, .8); --text: #eef2ff;
-      --muted: #aab4d4; --accent: #ffb547; --sky: #6aa8ff; --primary: #3f6fe0; --good: #5fd27f; --bad: #ff6b6b;
+    /* itc-nx-installer: Shutokou night / acid-green Supra theme matching icon.png */
+    :root { color-scheme: dark; --bg: #070b12; --panel: rgba(16, 22, 34, .88); --inset: rgba(5, 8, 16, .84); --text: #eef4ff;
+      --muted: #9fb0cc; --accent: #9fe82e; --sky: #4cb5ff; --primary: #2e8b22; --good: #5fd27f; --bad: #ff6b6b;
       --line: rgba(255, 255, 255, .12); }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
       font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
     body::before { content: ""; position: fixed; inset: 0; z-index: -1;
-      background: radial-gradient(60% 45% at 85% 10%, rgba(255, 181, 71, .16), transparent 70%),
-                  radial-gradient(70% 55% at 10% 20%, rgba(106, 168, 255, .24), transparent 70%), var(--bg); }
+      background: radial-gradient(60% 45% at 85% 10%, rgba(159, 232, 46, .15), transparent 70%),
+                  radial-gradient(70% 55% at 10% 20%, rgba(76, 181, 255, .20), transparent 70%), var(--bg); }
     main { max-width: 860px; margin: 0 auto; padding: 28px 16px; display: flex; flex-direction: column; gap: 14px; }
     header { text-align: center; }
     h1 { font-size: 2.2rem; font-weight: 900; margin: 0 0 12px; overflow-wrap: anywhere; }
