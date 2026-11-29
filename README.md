@@ -1,6 +1,6 @@
-# shutokou-nx-installer
+# itc-nx-installer
 
-Browser-based Nintendo Switch SD package builder for **Import Tuner Challenge** ([EN07Z/shutokou-nx](https://github.com/EN07Z/shutokou-nx)), based on [renut_nx_ultimate_installer](https://github.com/ChanseyIsTheBest/renut_nx_ultimate_installer).
+Browser-based Nintendo Switch SD package builder for **Import Tuner Challenge** ([EN07Z/itc-nx](https://github.com/EN07Z/itc-nx)), based on [renut_nx_ultimate_installer](https://github.com/ChanseyIsTheBest/renut_nx_ultimate_installer).
 
 - **Web Installer:** **https://en07z.github.io/shutokou-nx-installer/**
 - **Release:** `v0.5.0` (author `EN07Z`, `itc-nx.nro` built with `-DBANJO_RENUT_RELEASE_SHADERS=ON`, `BANJO_PGO=use`, `BANJO_SWITCH_LTO=ON`)
